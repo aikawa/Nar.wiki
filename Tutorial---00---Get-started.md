@@ -54,12 +54,12 @@ Parser<char, char> a = Is('a');
 Parser<char, char> b = Is('b');
 Parser<char, char> c = Is('c');
 
-// Function to concate two characters into a string.
+// Function to concatenate two characters into a string.
 Func<char, char, string> chs2s = (ch0, ch1) => new string(new char[] { ch0, ch1 });
 // Concatenate parsers `a`, and `b`. Their result values are combined into a single string using chs2s.
 Parser<char, string> ab = a.Cat(b, chs2s);
 
-// Function to concate a string and a character.
+// Function to concatenate a string and a character.
 Func<string, char, string> strPlusCh = (str, ch) => str + ch;
 // Concatenate parsers `ab`, and `c`. Their result values are combined into a single string using strPlusCh.
 Parser<char, string> abc = ab.Cat(c, strPlusCh);
