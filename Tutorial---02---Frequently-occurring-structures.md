@@ -58,7 +58,7 @@ if( ! result2.IsOk) {
 
 # Nesting
 
-Comming soon... .
+The way to handle recursively nested structures can be a bit tricky.
 
 ```C#
 using Nar;
@@ -107,4 +107,10 @@ if(result2.IsOk) {
   Console.WriteLine($"parser consumed {result2.Consumed} characters.");// parser consumed 0 characters.
   Console.WriteLine($"parser result value = [{string.Join(", ", result2.Value)}].");// parser result value = [].
 }
+```
+
+As in this case, self-recursive parsers can also be defined using `Nar.Parsers.Recursive` as follows.:
+
+```C#
+Parser<char, string> balancedParens = Recursive<char, string>(self => open.Cat(self, chPlusStr).Cat(close, strPlusCh).Optional(string.Empty));
 ```
