@@ -110,3 +110,13 @@ And this `-1` is optional. So you can write as:
 ```
 Parser<char, string> digits = Repeat(digit, Stringify(), 4);
 ```
+
+There are `Collector`s in Nar.Collectors.
+
+- Joining(string delimiter, string prefix, string suffix)
+- ToList()
+- ToSet()
+- ToDictionary(Func<T, K> keyExtractor, Func<T, V> valueExtractor)
+- Discarding()
+
+and so on.
