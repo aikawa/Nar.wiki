@@ -99,7 +99,7 @@ if(result1.IsOk) {
   // The parser digits succeeds. The parser `digits` consumes up to five characters at most.
 }
 
-// Try to parse "((())" => will fail; three opens, and two closes, but `balancedParens` is optional
+// Try to parse "((())" => will succeed; three opens, and two closes, but `balancedParens` is optional
 IParseResult<string> result2 = balancedParens("((())");
 
 if(result2.IsOk) {
