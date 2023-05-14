@@ -52,4 +52,61 @@ Let's look at optional combinator in Nar.
 `Nar.Parsers.Repeat`, or `Nar.ParserExtensions.Repeat` works.  
 And there are sugar syntaxes `ZeroOrMore`, and `OneOrMore`.
 
-Comming soon... .
+```C#
+using Nar;
+using static Nar.Parsers;
+using static Nar.Collectors;
+using static Nar.StringParsers;
+
+// Create a parser that can consume any digit.
+// Nar.StringParsers.InRange("+-") is a sugar syntax for
+// Is('0').Alt(Is('1')).Alt(Is('2')) /* .... */ .Alt(Is('9'))
+Parser<char, char> digit = InRange('0', '9');
+
+// Create a repetition parser.
+// Repeat(parser, collector, minimum_repetition_count, maximum_repetition_count) creates.
+// Nar.Collectors.Stringify() is a collector that aggregate characters into a string.
+Parser<char, string> digits = Repeat(digit, Stringify(), 3, 5);
+
+
+// Try to parse "428" => will succeed
+IParseResult<string> result0 = digits("428");
+
+if(result0.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {result0.Consumed} characters.");// parser consumed 3 characters.
+  Console.WriteLine($"parser result value = [{result0.Value}].");// parser result value = [428].
+  // The parser digits succeeds with consuming three characters.
+}
+
+// Try to parse "4287531" => will succeed
+IParseResult<string> result1 = digits("4287531");
+
+if(result1.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {result1.Consumed} characters.");// parser consumed 5 characters.
+  Console.WriteLine($"parser result value = [{result1.Value}].");// parser result value = [42875].
+  // The parser digits succeeds. The parser `digits` consumes up to five characters at most.
+}
+
+// Try to parse "42" => will fail, because the parser `digits` requires at least three digits.
+IParseResult<string> result2 = digits("42");
+
+if( ! result2.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"result.consumed = {result2.Consumed}.");// result.consumed = -1.
+}
+```
+
+If you need digits repeated 4 or more times:
+
+```
+Parser<char, string> digits = Repeat(digit, Stringify(), 4, -1);
+```
+
+The last argument `-1` means that the parser can be applied infinitely.
+And this `-1` is optional. So you can write as:
+
+```
+Parser<char, string> digits = Repeat(digit, Stringify(), 4);
+```
