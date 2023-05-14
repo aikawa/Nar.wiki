@@ -59,3 +59,52 @@ if( ! result2.IsOk) {
 # Nesting
 
 Comming soon... .
+
+```C#
+using Nar;
+using static Nar.Parsers;
+using static Nar.StringParsers;
+
+Func<string, char, string> strPlusCh = (str, ch) => str + ch;
+Func<char, string, string> chPlusStr = (ch, str) => ch + str;
+
+// Create a parser for open/close parens.
+Parser<char, char> open = Is('(');
+Parser<char, char> close = Is(')');
+
+// Create a temporal variable for the parser
+Parser<char, string> balancedParens_ = default;
+// Create a parser that apply the previous one with lazy evaluation
+Parser<char, string> balancedParens = Lazy(() => balancedParens_);
+// Define the parser
+balancedParens_ = open.Cat(balancedParens, chPlusStr).Cat(close, strPlusCh).Optional(string.Empty);
+
+// Try to parse "()" => will succeed; an open, and a close
+IParseResult<string> result0 = balancedParens("()");
+
+if(result0.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {result0.Consumed} characters.");// parser consumed 2 characters.
+  Console.WriteLine($"parser result value = [{string.Join(", ", result0.Value)}].");// parser result value = [()].
+  // The parser digits succeeds with consuming three characters.
+}
+
+// Try to parse "((()))" => will succeed; three opens, and three closes
+IParseResult<string> result1 = balancedParens("((()))");
+
+if(result1.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {result1.Consumed} characters.");// parser consumed 6 characters.
+  Console.WriteLine($"parser result value = [{string.Join(", ", result1.Value)}].");// parser result value = [((()))].
+  // The parser digits succeeds. The parser `digits` consumes up to five characters at most.
+}
+
+// Try to parse "((())" => will fail; three opens, and two closes, but `balancedParens` is optional
+IParseResult<string> result2 = balancedParens("((())");
+
+if(result2.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {result2.Consumed} characters.");// parser consumed 0 characters.
+  Console.WriteLine($"parser result value = [{string.Join(", ", result2.Value)}].");// parser result value = [].
+}
+```
