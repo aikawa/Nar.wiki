@@ -12,9 +12,9 @@ Parser<char, double> number = InRange('0', '9').OneOrMore(Stringify()).Map(doubl
 
 # Parse multiplications/divisions
 
-Multiplications/divisions have a number first, and following pairs of an operator ('*', or '/') and an operand (number).
+Multiplications/divisions have a number first, and following pairs of an operator ('\*', or '/') and an operand (number).
 That can be parsed with `Nar.Parsers.Delimited`. Here, however, let's parse with `Nar.Parsers.Repeat`.
-e.g. `7 * 8 / 9` is equivalent to `7 * 8 * (1 / 9)`. So we can say that multiplications/divisions have a number first, and following pair of an operator (*) and an operand (an integer, or a reciprocal of an integer).
+e.g. `7 * 8 / 9` is equivalent to `7 * 8 * (1 / 9)`. So we can say that multiplications/divisions have a number first, and following pair of an operator (\*) and an operand (an integer, or a reciprocal of an integer).
 
 ```C#
 Parser<char, double> firstNumber = number;
