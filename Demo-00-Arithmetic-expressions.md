@@ -208,3 +208,90 @@ if (answer7.IsOk) {
   Console.WriteLine($"(1-2)*3+(4+5*6) = {answer7.Value}");// (1-2)*3+(4+5*6) = 31
 }
 ```
+
+# Skip spaces
+
+It it a bit hard to read the input like `(1-2)*3+(4+5*6)`.  
+They needs whitespaces.
+
+New ABNF:
+
+```text
+wsp = *" "
+    ; Zero or more whitespaces
+
+digit  = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
+number = 1*digit
+factor = wsp (number / "(" expr ")")
+       ; Accept leading whitespaces before number, or parentheses
+term   = factor *(wsp ("*" / "/") factor)
+       ; wsp can be before ("*" / "/")
+expr   = term *(wsp ("+" / "-") term) wsp
+       ; wsp can be before ("+" / "-")
+       ; And also end of expr
+```
+
+Basic idea is put optional whitespaces before any tokens, and after the entity.  
+`number` is a chunk. "(" is a terminal symbol. Similarly to ")", "*", "/", "+", "-". All of them are token.  
+`expr` is the entity to parse.  
+Put wsp on theres, and delete duplication, before ")" and after `expr` in the definition of `factor`.
+Finally, we get the above ABNF.
+
+C# implementation:
+
+```C#
+// We don't use a value of whitespaces, so discard it.
+// Nar.Collectors.Discarding() returns null as a result.
+// wsp = *" "
+Parser<char, object?> wsp = ZeroOrMore(Is(' '), Discarding<char>());
+
+// digit = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
+Parser<char, char> digit = InRange('0', '9');
+// number = 1*digit
+Parser<char, double> number = OneOrMore(digit, Stringify()).Map(double.Parse);
+
+// A tricky technique for recursive structure:
+Parser<char, double> expr_ = default;
+Parser<char, double> expr = Lazy(() => expr_);
+
+// factor = wsp (number / "(" expr ")")
+Parser<char, double> factor = wsp.DiscardLeft(number.Alt(Is('(').DiscardLeft(expr).DiscardRight(Is(')'))));
+
+// term = factor *(wsp ("*" / "/") factor)
+Parser<char, double> termPair = wsp.DiscardLeft(OneOf("*/")).Cat(factor, (op, num) => op == '*' ? num : 1 / num);
+var termCollector = Collector<double, double, double>.Of(() => 1, (acc, val) => acc * val);
+Parser<char, double> term = factor.Cat(ZeroOrMore(termPair, termCollector), (head, followings) => head * followings);
+
+// expr = term *(wsp ("+" / "-") term) wsp
+Parser<char, double> exprPair = wsp.DiscardLeft(OneOf("+-")).Cat(term, (op, num) => op == '+' ? num : -num);
+var exprCollector = Collector<double, double, double>.Of(() => 0, (acc, val) => acc + val);
+expr_ = term.Cat(ZeroOrMore(exprPair, exprCollector), (head, followings) => head + followings).DiscardRight(wsp);
+
+IParseResult<double> answer0 = expr(" ( ( ( ( ( ( 7 ) ) ) ) ) ) ");
+if (answer0.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer0.Consumed} characters.");// parser consumed 27 characters.
+  Console.WriteLine($"((((((7)))))) = {answer0.Value}");// ((((((7)))))) = 7
+}
+
+IParseResult<double> answer1 = expr(" ( 8 - 5 ) * ( 10 - 12 / 4 ) ");
+if (answer1.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer1.Consumed} characters.");// parser consumed 29 characters.
+  Console.WriteLine($"(8-5)*(10-12/4) = {answer1.Value}");// (8-5)*(10-12/4) = 21
+}
+
+IParseResult<double> answer2 = expr(" ( 7 - 4 ) * ( 9 + 2 ) / 6 ");
+if (answer2.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer2.Consumed} characters.");// parser consumed 27 characters.
+  Console.WriteLine($"(7-4)*(9+2)/6 = {answer2.Value}");// (7-4)*(9+2)/6 = 5.5
+}
+
+IParseResult<double> answer3 = expr(" ( 1 - 2 ) * 3 + ( 4 + 5 * 6 ) ");
+if (answer3.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer3.Consumed} characters.");// parser consumed 31 characters.
+  Console.WriteLine($"(1-2)*3+(4+5*6) = {answer3.Value}");// (1-2)*3+(4+5*6) = 31
+}
+```
