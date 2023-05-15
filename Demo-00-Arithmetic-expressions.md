@@ -35,10 +35,10 @@ Similarly to multiplications/divisions.
 ```C#
 // Asuume that there is `Parser<char, double> firstNumber = number;`
 
-Parser<char, double> exprPair = OneOf("+-").Cat(number, (op, num) => op == '+'? num : -num);
+Parser<char, double> exprPair = OneOf("+-").Cat(term, (op, num) => op == '+'? num : -num);
 // For any number x, x + 0 = 0 + x = x.
 Parser<char, double> followingExprPairs = exprPair.Repeat(Collector<double, double, double>.Of(() => 0, (acc, val) => acc + val));
-Parser<char, double> expr = number.Cat(followingExprPairs, (head, followings) => head + followings);
+Parser<char, double> expr = term.Cat(followingExprPairs, (head, followings) => head + followings);
 ```
 
 # Test the created parser
@@ -47,17 +47,33 @@ Now, we have a parser to parse arithmetic expressions, `expr`.
 Let's try with it.
 
 ```C#
-double answer0 = expr("7");
-Console.WriteLine($"7 = {answer0}");// 7 = 7
+IParseResult<double> answer0 = expr("7");
+if (answer0.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer0.Consumed} characters.");// parser consumed 1 characters.
+  Console.WriteLine($"7 = {answer0.Value}");// 7 = 7
+}
 
-double answer1 = expr("7+9-8-4+2");
-Console.WriteLine($"7 = {answer0}");// 7 = 7
+IParseResult<double> answer1 = expr("7+9-8-4+2");
+if (answer1.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer1.Consumed} characters.");// parser consumed 9 characters.
+  Console.WriteLine($"7+9-8-4+2 = {answer1.Value}");// 7+9-8-4+2 = 6
+}
 
-double answer2 = expr("7/4*9*2/6");
-Console.WriteLine($"7 = {answer0}");// 7 = 7
+IParseResult<double> answer2 = expr("7/4*9*2/6");
+if (answer2.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer2.Consumed} characters.");// parser consumed 9 characters.
+  Console.WriteLine($"7/4*9*2/6 = {answer2.Value}");// 7/4*9*2/6 = 5.25
+}
 
-double answer3 = expr("1-2*3+4+5*6");
-Console.WriteLine($"7 = {answer0}");// 7 = 7
+IParseResult<double> answer3 = expr("1-2*3+4+5*6");
+if (answer3.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer3.Consumed} characters.");// parser consumed 11 characters.
+  Console.WriteLine($"1-2*3+4+5*6 = {answer3.Value}");// 1-2*3+4+5*6 = 29
+}
 ```
 
 
