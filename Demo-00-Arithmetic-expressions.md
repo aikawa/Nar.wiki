@@ -110,3 +110,101 @@ Parser<char, double> exprPair = OneOf("+-").Cat(term, (op, num) => op == '+' ? n
 var exprCollector = Collector<double, double, double>.Of(() => 0, (acc, val) => acc + val);
 Parser<char, double> expr = term.Cat(ZeroOrMore(exprPair, exprCollector), (head, followings) => head + followings);
 ```
+
+# Parser parentheses
+
+First, let's write down the ABNF.  
+Parentheses can enclose expr, e.g. `(8 - 5) * (10 - 12 / 4)`  
+So, the ABNF of arithmetic expressions can be written as:
+
+```text
+digit  = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
+number = 1*digit ; one or more digits
+factor = number / "(" expr ")"
+       ; Add new rule.
+term   = factor *(("*" / "/") factor) ; a factor and zero or more (("*" / "/") factor)s
+       ; Use factor instead of number.
+expr   = term *(("+" / "-") term) ; a term and zero or more (("+" / "-") term)s
+```
+
+Finally, we implement this in C#.
+
+```C#
+// digit = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
+Parser<char, char> digit = InRange('0', '9');
+// number = 1*digit ; one or more digits
+Parser<char, double> number = OneOrMore(digit, Stringify()).Map(double.Parse);
+
+// A tricky technique for recursive structure:
+Parser<char, double> expr_ = default;
+Parser<char, double> expr = Lazy(() => expr_);
+
+// factor = number / "(" expr ")"
+Parser<char, double> factor = number.Alt(Is('(').DiscardLeft(expr).DiscardRight(Is(')')));
+
+// term = factor *(("*" / "/") factor) ; a factor and zero or more (("*" / "/") factor)s
+Parser<char, double> termPair = OneOf("*/").Cat(factor, (op, num) => op == '*' ? num : 1 / num);
+var termCollector = Collector<double, double, double>.Of(() => 1, (acc, val) => acc * val);
+Parser<char, double> term = factor.Cat(ZeroOrMore(termPair, termCollector), (head, followings) => head * followings);
+
+// expr = term *(("+" / "-") term) ; a term and zero or more (("+" / "-") term)s
+Parser<char, double> exprPair = OneOf("+-").Cat(term, (op, num) => op == '+' ? num : -num);
+var exprCollector = Collector<double, double, double>.Of(() => 0, (acc, val) => acc + val);
+expr_ = term.Cat(ZeroOrMore(exprPair, exprCollector), (head, followings) => head + followings);
+
+IParseResult<double> answer0 = expr("7");
+if (answer0.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer0.Consumed} characters.");// parser consumed 1 characters.
+  Console.WriteLine($"7 = {answer0.Value}");// 7 = 7
+}
+
+IParseResult<double> answer1 = expr("7+9-8-4+2");
+if (answer1.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer1.Consumed} characters.");// parser consumed 9 characters.
+  Console.WriteLine($"7+9-8-4+2 = {answer1.Value}");// 7+9-8-4+2 = 6
+}
+
+IParseResult<double> answer2 = expr("7/4*9*2/6");
+if (answer2.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer2.Consumed} characters.");// parser consumed 9 characters.
+  Console.WriteLine($"7/4*9*2/6 = {answer2.Value}");// 7/4*9*2/6 = 5.25
+}
+
+IParseResult<double> answer3 = expr("1-2*3+4+5*6");
+if (answer3.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer3.Consumed} characters.");// parser consumed 11 characters.
+  Console.WriteLine($"1-2*3+4+5*6 = {answer3.Value}");// 1-2*3+4+5*6 = 29
+}
+
+IParseResult<double> answer4 = expr("((((((7))))))");
+if (answer4.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer4.Consumed} characters.");// parser consumed 13 characters.
+  Console.WriteLine($"((((((7)))))) = {answer4.Value}");// ((((((7)))))) = 7
+}
+
+IParseResult<double> answer5 = expr("(8-5)*(10-12/4)");
+if (answer5.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer5.Consumed} characters.");// parser consumed 15 characters.
+  Console.WriteLine($"(8-5)*(10-12/4) = {answer5.Value}");// (8-5)*(10-12/4) = 21
+}
+
+IParseResult<double> answer6 = expr("(7-4)*(9+2)/6");
+if (answer6.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer6.Consumed} characters.");// parser consumed 13 characters.
+  Console.WriteLine($"(7-4)*(9+2)/6 = {answer6.Value}");// (7-4)*(9+2)/6 = 5.5
+}
+
+IParseResult<double> answer7 = expr("(1-2)*3+(4+5*6)");
+if (answer7.IsOk) {
+  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"parser consumed {answer7.Consumed} characters.");// parser consumed 15 characters.
+  Console.WriteLine($"(1-2)*3+(4+5*6) = {answer7.Value}");// (1-2)*3+(4+5*6) = 31
+}
+```
