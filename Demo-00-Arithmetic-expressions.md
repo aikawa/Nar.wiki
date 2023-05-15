@@ -76,4 +76,37 @@ if (answer3.IsOk) {
 }
 ```
 
+# BNF
 
+There is a very useful tool, BNF(Backus–Naur form).  
+It represents various grammars with a simple grammar.  
+Now, for example, we use [ABNF(Augmented BNF)](https://datatracker.ietf.org/doc/html/rfc5234).
+Basic grammars/operations are following:
+
+| Operation           | Grammar       | Description
+|:--------------------|:--------------|:------------|
+| Concatenation       | Rule1 Rule2   | Ordered sequence of Rule1, and Rule2.
+| Alternation         | Rule1 / Rule2 | Alternative. Rule1, or Rule2.
+| Variable Repetition | n*mRule       | Repetited at least n-times, and at most m-times. Each of n and m can be ommited, and then n = 0, m = infinity.
+| Specific Repetition | nRule         | Repeated just n-times.
+| Optional            | [Rule]        | The Rule can be omitted.
+| Comment             | ; Comment     | ABNF supports comments.
+
+With ABNF, the parsers can be written as:
+
+```C#
+// digit = "0" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9"
+Parser<char, char> digit = InRange('0', '9');
+// number = 1*digit ; one or more digits
+Parser<char, double> number = OneOrMore(digit, Stringify()).Map(double.Parse);
+
+// term = number *(("*" / "/") number) ; a number and zero or more (("*" / "/") number)s
+Parser<char, double> termPair = OneOf("*/").Cat(number, (op, num) => op == '*' ? num : 1 / num);
+var termCollector = Collector<double, double, double>.Of(() => 1, (acc, val) => acc * val);
+Parser<char, double> term = number.Cat(ZeroOrMore(termPair, termCollector), (head, followings) => head * followings);
+
+// expr = term *(("+" / "-") term) ; a term and zero or more (("+" / "-") term)s
+Parser<char, double> exprPair = OneOf("+-").Cat(term, (op, num) => op == '+' ? num : -num);
+var exprCollector = Collector<double, double, double>.Of(() => 0, (acc, val) => acc + val);
+Parser<char, double> expr = term.Cat(ZeroOrMore(exprPair, exprCollector), (head, followings) => head + followings);
+```
