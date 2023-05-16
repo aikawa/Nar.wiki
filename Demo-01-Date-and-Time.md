@@ -81,7 +81,7 @@ static void Test(Parser<char, string> parser, string text) {
   if (result.IsOk) {
     Console.WriteLine($"Succeed to parse!");
     Console.WriteLine($"parser consumed {result.Consumed} characters.");
-    Console.WriteLine($"parser result value = [{string.Join(", ", result.Value)}].");
+    Console.WriteLine($"parser result value = [{result.Value}].");
   } else {
     Console.WriteLine($"Failed to parse!");
     Console.WriteLine($"result.consumed = {result.Consumed}.");// result.consumed = -1.
@@ -154,7 +154,7 @@ static void Test(Parser<char, DateTimeOffset> parser, string text) {
     Console.WriteLine($"Succeed to parse!");
     Console.WriteLine($"parser consumed {result.Consumed} characters.");
     Console.WriteLine($"text = {text}. It has {text.Length} characters.");
-    Console.WriteLine($"parser result value = [{string.Join(", ", result.Value)}].");
+    Console.WriteLine($"parser result value = [{result.Value}].");
   } else {
     Console.WriteLine($"Failed to parse!");
     Console.WriteLine($"result.consumed = {result.Consumed}.");// result.consumed = -1.
