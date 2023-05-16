@@ -51,7 +51,7 @@ if(result1.IsOk) {
 IParseResult<List<string>> result2 = csv("abc");
 
 if( ! result2.IsOk) {
-  Console.WriteLine($"Succeed to parse!");
+  Console.WriteLine($"Failed to parse!");
   Console.WriteLine($"result.consumed = {result2.Consumed}.");// result.consumed = -1.
 }
 ```
