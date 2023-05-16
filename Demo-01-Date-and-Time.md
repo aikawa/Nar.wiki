@@ -2,8 +2,6 @@ Let's create a parser according to the ABNF defined in [RFC 3339 - Date and Time
 
 ## ABNF
 
-5.6. Internet Date/Time Format
-
 The ABNF defined in section 5.6, Internet Date/Time Format, of the aforementioned document is quoted below:
 
 ```text
