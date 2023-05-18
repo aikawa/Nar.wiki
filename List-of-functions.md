@@ -38,6 +38,13 @@
 | Parser<E, R> Map<E, T, R>(Parser<E, T> p, Func<T, R> mapper)                                             | Convert the result value with the function `mapper`.                         |
 | Parser<E, R> Bind<E, T, R>(Parser<E, T> p, Func<IParseResult<T>, Parser<E, R>> binder)                   | Try p, and concatenate the parser `binder(result_of_p)`.                     |
 
+### Typical structures
+
+| Function                                                                                                                                                           | Desctiption                                                       |
+|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------|
+| Parser<E, R> Delimited<E, T, D, U, A, R>(Parser<E, T> value, Parser<E, D> delimiter, Func<D, T, U> delimiterAndValue, Func<T, Collector<U, A, R>> headToCollector) | Create a parser that matches an ABNF: `value` *(delimiter value). |
+| Parser<E, T> Recursive<E, T>(Func<Parser<E, T>, Parser<E, T>> f)                                                                                                   | Create a parser for self-recursive structure.                     |
+
 ### Hooking events
 
 | Function                                                                                                 | Desctiption                                                                                                                |
