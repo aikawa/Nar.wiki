@@ -40,6 +40,8 @@
 
 ### Typical structures
 
+See also [Tutorial 02 Frequently occurring structures](https://github.com/aikawa/Nar/wiki/Tutorial---02---Frequently-occurring-structures).
+
 | Function                                                                                                                                                           | Desctiption                                                       |
 |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------|
 | Parser<E, R> Delimited<E, T, D, U, A, R>(Parser<E, T> value, Parser<E, D> delimiter, Func<D, T, U> delimiterAndValue, Func<T, Collector<U, A, R>> headToCollector) | Create a parser that matches an ABNF: `value *(delimiter value)`. |
