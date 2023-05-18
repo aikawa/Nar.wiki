@@ -42,10 +42,11 @@
 
 See also [Tutorial 02 Frequently occurring structures](https://github.com/aikawa/Nar/wiki/Tutorial---02---Frequently-occurring-structures).
 
-| Function                                                                                                                                                           | Desctiption                                                       |
-|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------|
-| Parser<E, R> Delimited<E, T, D, U, A, R>(Parser<E, T> value, Parser<E, D> delimiter, Func<D, T, U> delimiterAndValue, Func<T, Collector<U, A, R>> headToCollector) | Create a parser that matches an ABNF: `value *(delimiter value)`. |
-| Parser<E, T> Recursive<E, T>(Func<Parser<E, T>, Parser<E, T>> f)                                                                                                   | Create a parser for self-recursive structure.                     |
+| Function                                                                                                                                                           | Desctiption                                                                                             |
+|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------|
+| Parser<E, R> Delimited<E, T, D, U, A, R>(Parser<E, T> value, Parser<E, D> delimiter, Func<D, T, U> delimiterAndValue, Func<T, Collector<U, A, R>> headToCollector) | Create a parser that matches an ABNF: `value *(delimiter value)`.                                       |
+| Parser<E, R> Delimited<E, T, A, R, __>(Parser<E, T> value, Parser<E, __> delimiter, Collector<T, A, R> collector)                                                  | Sugar syntax for `Delimited(value, delimiter, (_, val) => val, collector.Accept)`.  Since version 1.0.1 |
+| Parser<E, T> Recursive<E, T>(Func<Parser<E, T>, Parser<E, T>> f)                                                                                                   | Create a parser for self-recursive structure.                                                           |
 
 ### Hooking events
 
