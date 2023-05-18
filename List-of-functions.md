@@ -42,7 +42,7 @@
 
 | Function                                                                                                                                                           | Desctiption                                                       |
 |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------------------------------------------|
-| Parser<E, R> Delimited<E, T, D, U, A, R>(Parser<E, T> value, Parser<E, D> delimiter, Func<D, T, U> delimiterAndValue, Func<T, Collector<U, A, R>> headToCollector) | Create a parser that matches an ABNF: `value` *(delimiter value). |
+| Parser<E, R> Delimited<E, T, D, U, A, R>(Parser<E, T> value, Parser<E, D> delimiter, Func<D, T, U> delimiterAndValue, Func<T, Collector<U, A, R>> headToCollector) | Create a parser that matches an ABNF: `value *(delimiter value)`. |
 | Parser<E, T> Recursive<E, T>(Func<Parser<E, T>, Parser<E, T>> f)                                                                                                   | Create a parser for self-recursive structure.                     |
 
 ### Hooking events
